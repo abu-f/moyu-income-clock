@@ -60,6 +60,19 @@ test('首页五个功能入口与底部弹层都已接线', () => {
   });
 });
 
+test('首页今日摸鱼入口与记录弹层已接线', () => {
+  const wxml = read('pages/index/index.wxml');
+  const js = read('pages/index/index.js');
+
+  ['openSlackSheet', 'onSlackInput', 'onSlackQuickAdd', 'onSlackSave', 'onSlackClear', 'closeSlackSheet'].forEach((handler) => {
+    assert.ok(wxml.includes(handler) || js.includes(handler), handler);
+  });
+  assert.ok(wxml.includes('class="slack-card"'));
+  assert.ok(wxml.includes('wx:if="{{slackSheetVisible}}"'));
+  assert.ok(js.includes('其中：带薪摸鱼'));
+  assert.ok(js.includes("require('../../utils/slack')"));
+});
+
 test('首页引用的本地图标资源都存在', () => {
   const wxml = read('pages/index/index.wxml');
   const paths = new Set();

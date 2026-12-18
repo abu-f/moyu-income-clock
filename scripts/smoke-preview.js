@@ -164,21 +164,72 @@ function connect(webSocketDebuggerUrl) {
     assert.match(await evaluate("document.getElementById('statusDot').className"), /status-dot--working/);
     assert.equal(await evaluate("document.getElementById('privacyIcon').getAttribute('src')"), '../assets/icons/eye.png');
     assert.equal(await evaluate("document.getElementById('sampleBanner').hidden"), false);
+    assert.equal(await evaluate("document.getElementById('slackCard').hidden"), false);
+    assert.equal(await evaluate("document.getElementById('slackValue').textContent"), '记一笔');
+    assert.equal(await evaluate("document.getElementById('slackNote').textContent"), '只记今天 · 午休和下班后不算');
+
+    await evaluate("document.getElementById('slackCard').click()");
+    assert.equal(await evaluate("document.getElementById('slackSheetMask').hidden"), false);
+    assert.equal(await evaluate("document.getElementById('slackSheetTitle').textContent"), '今日摸鱼');
+    assert.match(await evaluate("document.getElementById('slackLimit').textContent"), /180 分钟/);
+    assert.equal(await evaluate("document.getElementById('slackSummary').hidden"), true);
+    assert.equal(await evaluate("document.getElementById('slackClear').hidden"), true);
+    await evaluate("document.querySelector('.slack-quick-chip[data-add=\"15\"]').click()");
+    assert.equal(await evaluate("document.getElementById('slackInput').value"), '15');
+    assert.equal(await evaluate("document.getElementById('slackPreview').textContent"), '¥15.42');
+    await evaluate("document.querySelector('.slack-quick-chip[data-add=\"15\"]').click()");
+    assert.equal(await evaluate("document.getElementById('slackInput').value"), '30');
+    assert.equal(await evaluate("document.getElementById('slackPreview').textContent"), '¥30.84');
+    await evaluate("document.getElementById('slackSave').click()");
+    assert.equal(await evaluate("document.getElementById('slackSheetMask').hidden"), true);
+    assert.equal(await evaluate("document.getElementById('slackValue').textContent"), '¥30.84');
+    assert.equal(await evaluate("document.getElementById('slackNote').textContent"), '30分钟 · 已含在今日已赚中');
+    assert.equal(await evaluate("document.getElementById('earnedTodayText').textContent"), '185.36');
+
+    await evaluate("document.getElementById('slackCard').click()");
+    assert.equal(await evaluate("document.getElementById('slackInput').value"), '30');
+    assert.equal(await evaluate("document.getElementById('slackSummary').hidden"), false);
+    assert.equal(await evaluate("document.getElementById('slackSummaryValue').textContent"), '30分钟 · ¥30.84');
+    assert.equal(await evaluate("document.getElementById('slackSummaryNote').textContent"), '占今日已赚 16.6%');
+    await evaluate("document.getElementById('slackInput').value = '9999'; document.getElementById('slackInput').dispatchEvent(new Event('input', { bubbles: true })); document.getElementById('slackSave').click()");
+    assert.equal(await evaluate("document.getElementById('slackInputError').hidden"), false);
+    assert.match(await evaluate("document.getElementById('slackInputError').textContent"), /最多可记 180 分钟/);
+    assert.equal(await evaluate("document.getElementById('slackSheetMask').hidden"), false);
+    assert.equal(await evaluate("document.getElementById('slackValue').textContent"), '¥30.84');
+    await evaluate("document.getElementById('slackSheetClose').click()");
+    assert.equal(await evaluate("document.getElementById('slackSheetMask').hidden"), true);
+
+    await evaluate("document.querySelector('[data-tool=detail]').click()");
+    assert.equal(await evaluate("document.querySelectorAll('#sheetRows .sheet-row').length"), 5);
+    assert.equal(await evaluate("document.querySelectorAll('#sheetRows .sheet-row-label')[1].textContent"), '其中：带薪摸鱼');
+    assert.equal(await evaluate("document.querySelectorAll('#sheetRows .sheet-row-value')[1].textContent"), '30分钟 · ¥30.84');
+    await evaluate("document.getElementById('sheetClose').click()");
 
     await evaluate("document.getElementById('privacyBtn').click()");
     assert.equal(await evaluate("document.getElementById('earnedTodayText').textContent"), '***');
     assert.equal(await evaluate("document.getElementById('hourlyRateText').textContent"), '¥***');
     assert.equal(await evaluate("document.getElementById('monthEarnedText').textContent"), '¥***');
     assert.equal(await evaluate("document.getElementById('careerEarnedText').textContent"), '¥***');
+    assert.equal(await evaluate("document.getElementById('slackValue').textContent"), '¥***');
     assert.equal(await evaluate("document.getElementById('privacyIcon').getAttribute('src')"), '../assets/icons/eye-slash.png');
+    await evaluate("document.querySelector('[data-tool=detail]').click()");
+    assert.equal(await evaluate("document.querySelectorAll('#sheetRows .sheet-row-value')[1].textContent"), '30分钟 · ¥***');
+    await evaluate("document.getElementById('sheetClose').click()");
     await evaluate("document.getElementById('privacyBtn').click()");
     assert.equal(await evaluate("document.getElementById('monthEarnedText').textContent"), '¥6,599.45');
     assert.equal(await evaluate("document.getElementById('privacyIcon').getAttribute('src')"), '../assets/icons/eye.png');
+    assert.equal(await evaluate("document.getElementById('slackValue').textContent"), '¥30.84');
+
+    await evaluate("window.confirm = function () { return true; }; document.getElementById('slackCard').click(); document.getElementById('slackClear').click()");
+    assert.equal(await evaluate("document.getElementById('slackSheetMask').hidden"), true);
+    assert.equal(await evaluate("document.getElementById('slackValue').textContent"), '记一笔');
+    assert.equal(await evaluate("document.getElementById('slackNote').textContent"), '只记今天 · 午休和下班后不算');
 
     await evaluate("document.querySelector('[data-tool=detail]').click()");
     assert.equal(await evaluate("document.getElementById('sheetMask').hidden"), false);
     assert.equal(await evaluate("document.getElementById('sheetTitle').textContent"), '今日收入明细');
-    assert.equal(await evaluate("document.querySelectorAll('#sheetRows .sheet-row').length"), 4);
+    assert.equal(await evaluate("document.querySelectorAll('#sheetRows .sheet-row').length"), 5);
+    assert.equal(await evaluate("document.querySelectorAll('#sheetRows .sheet-row-value')[1].textContent"), '未记录');
     await evaluate("document.getElementById('sheetClose').click()");
     assert.equal(await evaluate("document.getElementById('sheetMask').hidden"), true);
 
@@ -202,6 +253,7 @@ function connect(webSocketDebuggerUrl) {
     assert.equal(await evaluate("document.getElementById('sampleBanner').hidden"), true);
     await evaluate("localStorage.removeItem('moyu_preview_settings_v1')");
     await evaluate("localStorage.removeItem('moyu_preview_configured_v1')");
+    await evaluate("localStorage.removeItem('moyu_preview_slack_v1')");
 
     const exceptions = client.events.filter((event) => event.method === 'Runtime.exceptionThrown');
     assert.equal(exceptions.length, 0, JSON.stringify(exceptions));

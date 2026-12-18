@@ -114,6 +114,17 @@
           <span class="countdown-value" id="countdownValue"></span>
         </section>
 
+        <button type="button" class="slack-card" id="slackCard" aria-label="记录今日摸鱼时间">
+          <span class="slack-main">
+            <span class="slack-title">今日摸鱼</span>
+            <span class="slack-note" id="slackNote"></span>
+          </span>
+          <span class="slack-value-wrap">
+            <span class="slack-value" id="slackValue"></span>
+            <img class="slack-chevron" src="../assets/icons/chevron-right.png" alt="">
+          </span>
+        </button>
+
         <section class="ledger-card" data-tool="summary" role="button" tabindex="0" aria-label="查看本月小结">
           <div class="ledger-row">
             <div class="ledger-cell">
@@ -204,11 +215,57 @@
         <p class="sheet-footer" id="sheetFooter"></p>
       </div>
     </div>
+
+    <div class="sheet-mask" id="slackSheetMask" hidden>
+      <div class="sheet slack-sheet" role="dialog" aria-modal="true" aria-labelledby="slackSheetTitle">
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <div class="sheet-heading">
+            <span class="sheet-title" id="slackSheetTitle">今日摸鱼</span>
+            <span class="sheet-subtitle">只记今天 · 实际摸了多久就填多久</span>
+          </div>
+          <button type="button" class="sheet-close" id="slackSheetClose" aria-label="关闭">×</button>
+        </div>
+
+        <div class="slack-summary" id="slackSummary" hidden>
+          <span class="slack-summary-label">今日已记录</span>
+          <span class="slack-summary-value" id="slackSummaryValue"></span>
+          <span class="slack-summary-note" id="slackSummaryNote"></span>
+        </div>
+
+        <div class="slack-input-block">
+          <label class="slack-input-label" for="slackInput">今日摸鱼合计</label>
+          <div class="slack-input-row" id="slackInputRow">
+            <input class="slack-input" id="slackInput" type="number" inputmode="numeric" min="0" step="1" maxlength="4" placeholder="0" aria-label="今日摸鱼合计分钟数">
+            <span class="slack-input-unit">分钟</span>
+          </div>
+          <p class="slack-error" id="slackInputError" hidden></p>
+          <div class="slack-quick-row">
+            <button type="button" class="slack-quick-chip" data-add="5">+5</button>
+            <button type="button" class="slack-quick-chip" data-add="10">+10</button>
+            <button type="button" class="slack-quick-chip" data-add="15">+15</button>
+            <button type="button" class="slack-quick-chip" data-add="30">+30</button>
+          </div>
+          <div class="slack-preview-row">
+            <span class="slack-preview-label">预计折合</span>
+            <span class="slack-preview-value" id="slackPreview">—</span>
+          </div>
+          <p class="slack-limit" id="slackLimit"></p>
+        </div>
+
+        <div class="slack-actions">
+          <button type="button" class="slack-clear" id="slackClear" hidden>清空今日</button>
+          <button type="button" class="slack-save" id="slackSave">保存记录</button>
+        </div>
+        <p class="sheet-footer">摸鱼收入 = 摸鱼时长 ÷ 3600 × 本月折算时薪，已包含在今日已赚中，不会额外增加。只计薪时段有效，午休、下班后和休息日不计薪。</p>
+      </div>
+    </div>
   </div>
 
   <script src="../utils/date.js"></script>
   <script src="../utils/holidays.js"></script>
   <script src="../utils/salary.js"></script>
+  <script src="../utils/slack.js"></script>
   <script src="preview.js"></script>
 </body>
 </html>

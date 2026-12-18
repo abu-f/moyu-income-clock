@@ -2,6 +2,7 @@ var salary = require('../../utils/salary');
 var store = require('../../utils/store');
 var holidayUtil = require('../../utils/holidays');
 var dateUtil = require('../../utils/date');
+var slackUtil = require('../../utils/slack');
 
 var QUOTES = [
   '打工就像喝咖啡，苦中带甜。',
@@ -21,6 +22,14 @@ function trimNumber(value) {
   return text.replace(/\.?0+$/, '');
 }
 
+function getSlackPreviewText(state, input) {
+  var text = String(input === null || input === undefined ? '' : input).trim();
+  if (text === '') return '—';
+  var checked = slackUtil.validateMinutes(text, slackUtil.getMaxMinutes(state));
+  if (!checked.ok) return '—';
+  return slackUtil.computeSlack(state, checked.value).earnedText;
+}
+
 var initialState = salary.computeState(salary.DEFAULT_SETTINGS, new Date());
 
 Page({
@@ -28,6 +37,13 @@ Page({
     quoteText: QUOTES[0],
     isSampleData: true,
     privacyAriaLabel: '隐藏所有金额',
+    slack: slackUtil.computeSlack(initialState, 0),
+    slackSheetVisible: false,
+    slackInput: '',
+    slackInputError: '',
+    slackPreviewText: '—',
+    slackLimitText: slackUtil.getLimitText(initialState),
+    slackQuickOptions: [5, 10, 15, 30],
     sheet: {
       visible: false,
       type: '',
@@ -82,6 +98,7 @@ Page({
   refresh: function () {
     if (!this.settings) this.settings = store.loadSettings();
     var state = salary.computeState(this.settings, new Date());
+    var slack = slackUtil.computeSlack(state, store.loadSlackMinutes(state.dateKey));
 
     if (this._lastDateKey && this._lastDateKey !== state.dateKey) {
       this._quoteIndex = getDailyIndex(QUOTES, new Date());
@@ -91,7 +108,12 @@ Page({
 
     this.setData(Object.assign({}, state, {
       isSampleData: !!this._isSampleData,
-      privacyAriaLabel: state.hideTotals ? '显示所有金额' : '隐藏所有金额'
+      privacyAriaLabel: state.hideTotals ? '显示所有金额' : '隐藏所有金额',
+      slack: slack,
+      slackLimitText: slackUtil.getLimitText(state),
+      slackPreviewText: this.data.slackSheetVisible
+        ? getSlackPreviewText(state, this.data.slackInput)
+        : '—'
     }));
   },
 
@@ -130,8 +152,122 @@ Page({
     });
   },
 
+  openSlackSheet: function () {
+    var state = salary.computeState(this.settings, new Date());
+    if (!state.workday) return;
+    var slack = slackUtil.computeSlack(state, store.loadSlackMinutes(state.dateKey));
+    var input = slack.storedMinutes > 0 ? String(slack.storedMinutes) : '';
+    var inputError = slack.isClamped
+      ? '今天最多可记 ' + slack.maxMinutes + ' 分钟，请调整后保存'
+      : '';
+    this.setData({
+      slack: slack,
+      slackSheetVisible: true,
+      slackInput: input,
+      slackInputError: inputError,
+      slackPreviewText: getSlackPreviewText(state, input),
+      slackLimitText: slackUtil.getLimitText(state)
+    });
+  },
+
+  closeSlackSheet: function () {
+    this.setData({
+      slackSheetVisible: false,
+      slackInputError: '',
+      slackPreviewText: '—'
+    });
+  },
+
+  updateSlackInput: function (value, error) {
+    var state = salary.computeState(this.settings, new Date());
+    this.setData({
+      slackInput: value,
+      slackInputError: error || '',
+      slackPreviewText: getSlackPreviewText(state, value),
+      slackLimitText: slackUtil.getLimitText(state)
+    });
+  },
+
+  onSlackInput: function (event) {
+    this.updateSlackInput(event.detail.value, '');
+  },
+
+  onSlackQuickAdd: function (event) {
+    var delta = Number(event.currentTarget.dataset.minutes);
+    if (!isFinite(delta) || delta <= 0) return;
+    var state = salary.computeState(this.settings, new Date());
+    var max = slackUtil.getMaxMinutes(state);
+    var current = Number(this.data.slackInput);
+    if (!isFinite(current) || current < 0 || Math.floor(current) !== current) current = 0;
+    var rawNext = current + delta;
+    var next = Math.min(rawNext, max);
+    var error = '';
+    if (rawNext > max) {
+      error = max > 0
+        ? '今天最多可记 ' + max + ' 分钟，已填入上限'
+        : '现在还没有可计薪的摸鱼时间';
+    }
+    this.updateSlackInput(String(next), error);
+  },
+
+  onSlackSave: function () {
+    var state = salary.computeState(this.settings, new Date());
+    var checked = slackUtil.validateMinutes(this.data.slackInput, slackUtil.getMaxMinutes(state));
+    if (!checked.ok) {
+      this.setData({ slackInputError: checked.error });
+      return;
+    }
+    try {
+      store.saveSlackMinutes(state.dateKey, checked.value);
+    } catch (error) {
+      wx.showToast({ title: '保存失败，请重试', icon: 'none' });
+      return;
+    }
+    this.setData({
+      slackSheetVisible: false,
+      slackInputError: '',
+      slackPreviewText: '—'
+    });
+    this.refresh();
+    wx.showToast({
+      title: checked.value > 0 ? '已记录 ' + slackUtil.formatMinutesText(checked.value) + '摸鱼' : '已清空今日摸鱼',
+      icon: 'none',
+      duration: 1200
+    });
+  },
+
+  onSlackClear: function () {
+    if (!this.data.slack || !this.data.slack.hasRecord) return;
+    var that = this;
+    wx.showModal({
+      title: '清空今日摸鱼？',
+      content: '只清除今天的记录，不会影响其他日期。',
+      confirmText: '清空',
+      confirmColor: '#0071e3',
+      success: function (result) {
+        if (!result.confirm) return;
+        var state = salary.computeState(that.settings, new Date());
+        try {
+          store.saveSlackMinutes(state.dateKey, 0);
+        } catch (error) {
+          wx.showToast({ title: '清空失败，请重试', icon: 'none' });
+          return;
+        }
+        that.setData({
+          slackSheetVisible: false,
+          slackInput: '',
+          slackInputError: '',
+          slackPreviewText: '—'
+        });
+        that.refresh();
+        wx.showToast({ title: '已清空今日摸鱼', icon: 'none', duration: 1200 });
+      }
+    });
+  },
+
   openSheet: function (type) {
     var state = salary.computeState(this.settings, new Date());
+    var slack = slackUtil.computeSlack(state, store.loadSlackMinutes(state.dateKey));
     var now = new Date();
     var sheet = {
       visible: true,
@@ -147,13 +283,17 @@ Page({
       sheet.subtitle = state.dateText + ' · ' + state.statusText + ' · ' + state.fishText;
       sheet.rows = [
         { label: '今日已赚', value: '¥' + state.earnedTodayText, accent: true },
+        {
+          label: '其中：带薪摸鱼',
+          value: slack.hasRecord ? slack.durationText + ' · ' + slack.earnedText : '未记录'
+        },
         { label: '今日工作时长', value: state.workedTodayText },
         { label: '本月折算时薪', value: state.hourlyRateText },
         { label: '午休已休', value: state.restText }
       ];
       sheet.footer = '本月折算时薪 = 月薪 ÷ 本月工作日 ÷ 每日计薪 ' +
         trimNumber(state.paidSecondsPerDay / 3600) +
-        ' 小时；今日已赚 = 今日已计薪秒数 ÷ 3600 × 时薪。';
+        ' 小时；今日已赚 = 今日已计薪秒数 ÷ 3600 × 时薪。带薪摸鱼收入 = 摸鱼时长 ÷ 3600 × 时薪，已包含在今日已赚中；午休、下班后与休息日不计薪。';
     } else if (type === 'summary') {
       sheet.title = '本月小结';
       sheet.subtitle = now.getFullYear() + '年' + (now.getMonth() + 1) + '月 · 工作日与收入';

@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const dateUtil = require('../utils/date');
 const salary = require('../utils/salary');
 const store = require('../utils/store');
+const slack = require('../utils/slack');
 
 function setByPath(target, path, value) {
   const parts = path.split('.');
@@ -111,7 +112,9 @@ test('首页 Page：加载、隐私切换、弹层、设置跳转与定时器清
   page.openSheet('detail');
   assert.equal(page.data.sheet.visible, true);
   assert.equal(page.data.sheet.title, '今日收入明细');
-  assert.equal(page.data.sheet.rows.length, 4);
+  assert.equal(page.data.sheet.rows.length, 5);
+  assert.equal(page.data.sheet.rows[1].label, '其中：带薪摸鱼');
+  assert.equal(page.data.sheet.rows[1].value, '未记录');
   page.closeSheet();
   assert.equal(page.data.sheet.visible, false);
 
@@ -134,6 +137,75 @@ test('首页 Page：加载、隐私切换、弹层、设置跳转与定时器清
   page.onHide();
   assert.equal(page._ticker, null);
   page.onUnload();
+});
+
+test('首页摸鱼：当日记录、快捷累加、校验、隐私与清空', () => {
+  const wxStub = createWxStub();
+  global.wx = wxStub.api;
+  const page = loadPage('../pages/index/index.js');
+  page.onLoad();
+  page.onShow();
+
+  page.settings = Object.assign({}, salary.DEFAULT_SETTINGS, {
+    startTime: '00:00',
+    endTime: '23:59',
+    lunchEnabled: false,
+    workDays: [0, 1, 2, 3, 4, 5, 6]
+  });
+  page.refresh();
+  const nowState = salary.computeState(page.settings, new Date());
+  const dateKey = nowState.dateKey;
+  assert.equal(page.data.workday, true);
+  assert.equal(page.data.slack.hasRecord, false);
+  assert.equal(page.data.slack.earnedText, '¥0.00');
+  assert.ok(page.data.slack.maxMinutes > 30);
+
+  page.openSlackSheet();
+  assert.equal(page.data.slackSheetVisible, true);
+  assert.equal(page.data.slackInput, '');
+  assert.equal(page.data.slackPreviewText, '—');
+
+  page.onSlackInput({ detail: { value: '30' } });
+  assert.equal(page.data.slackPreviewText, slack.computeSlack(nowState, 30).earnedText);
+  page.onSlackQuickAdd({ currentTarget: { dataset: { minutes: 15 } } });
+  assert.equal(page.data.slackInput, '45');
+
+  page.onSlackInput({ detail: { value: '99999' } });
+  page.onSlackSave();
+  assert.match(page.data.slackInputError, /最多可记/);
+  assert.equal(page.data.slackSheetVisible, true);
+  assert.equal(store.loadSlackMinutes(dateKey), 0);
+
+  page.onSlackInput({ detail: { value: '30' } });
+  page.onSlackSave();
+  assert.equal(page.data.slackSheetVisible, false);
+  assert.equal(page.data.slack.hasRecord, true);
+  assert.equal(page.data.slack.minutes, 30);
+  assert.equal(page.data.slack.durationText, '30分钟');
+  assert.equal(store.loadSlackMinutes(dateKey), 30);
+  assert.equal(store.hasUserSettings(), false);
+
+  page.togglePrivacy();
+  assert.equal(page.data.hideTotals, true);
+  assert.equal(page.data.slack.earnedText, '¥***');
+  assert.equal(page.data.slack.percentText, '已隐藏');
+  page.togglePrivacy();
+  assert.equal(page.data.slack.earnedText, slack.computeSlack(nowState, 30).earnedText);
+
+  page.openSheet('detail');
+  assert.equal(page.data.sheet.rows.length, 5);
+  const slackRow = page.data.sheet.rows.find((row) => row.label === '其中：带薪摸鱼');
+  assert.match(slackRow.value, /^30分钟 · ¥/);
+  page.closeSheet();
+
+  page.openSlackSheet();
+  assert.equal(page.data.slackInput, '30');
+  page.onSlackClear();
+  assert.equal(page.data.slackSheetVisible, false);
+  assert.equal(page.data.slack.hasRecord, false);
+  assert.equal(store.loadSlackMinutes(dateKey), 0);
+
+  page.onHide();
 });
 
 test('设置 Page：读取已保存设置、校验失败、保存成功与工作日切换', async () => {

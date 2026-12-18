@@ -74,6 +74,18 @@
       <text class="countdown-value {{countdownMode === 'countdown' ? '' : 'countdown-value--text'}}">{{countdownText}}</text>
     </view>
 
+    <view class="slack-card" wx:if="{{workday}}" hover-class="slack-card--press" bindtap="openSlackSheet" aria-role="button" aria-label="记录今日摸鱼时间">
+      <view class="slack-main">
+        <text class="slack-title">今日摸鱼</text>
+        <text class="slack-note" wx:if="{{slack.hasRecord}}">{{slack.durationText}} · 已含在今日已赚中</text>
+        <text class="slack-note" wx:else>只记今天 · 午休和下班后不算</text>
+      </view>
+      <view class="slack-value-wrap">
+        <text class="slack-value {{slack.hasRecord ? slack.earnedSizeClass : 'slack-value--empty'}}">{{slack.hasRecord ? slack.earnedText : '记一笔'}}</text>
+        <image class="slack-chevron" src="/assets/icons/chevron-right.png" mode="aspectFit" />
+      </view>
+    </view>
+
     <view class="ledger-card" hover-class="ledger-card--press" bindtap="onToolTap" data-tool="summary" aria-role="button" aria-label="查看本月小结">
       <view class="ledger-row">
         <view class="ledger-cell">
@@ -166,6 +178,49 @@
         </view>
       </view>
       <text class="sheet-footer">{{sheet.footer}}</text>
+    </view>
+  </view>
+
+  <view class="sheet-mask" wx:if="{{slackSheetVisible}}" bindtap="closeSlackSheet" catchtouchmove="noop">
+    <view class="sheet slack-sheet" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="sheet-head">
+        <view class="sheet-heading">
+          <text class="sheet-title">今日摸鱼</text>
+          <text class="sheet-subtitle">只记今天 · 实际摸了多久就填多久</text>
+        </view>
+        <view class="sheet-close" bindtap="closeSlackSheet" hover-class="sheet-close--press" aria-role="button" aria-label="关闭">×</view>
+      </view>
+
+      <view class="slack-summary" wx:if="{{slack.hasRecord}}">
+        <text class="slack-summary-label">今日已记录</text>
+        <text class="slack-summary-value">{{slack.durationText}} · {{slack.earnedText}}</text>
+        <text class="slack-summary-note" wx:if="{{hideTotals}}">占比已隐藏</text>
+        <text class="slack-summary-note" wx:else>占今日已赚 {{slack.percentText}}</text>
+      </view>
+
+      <view class="slack-input-block">
+        <text class="slack-input-label">今日摸鱼合计</text>
+        <view class="slack-input-row {{slackInputError ? 'slack-input-row--error' : ''}}">
+          <input class="slack-input" type="number" value="{{slackInput}}" maxlength="4" placeholder="0" placeholder-class="slack-input-placeholder" bindinput="onSlackInput" aria-label="今日摸鱼合计分钟数" />
+          <text class="slack-input-unit">分钟</text>
+        </view>
+        <text class="slack-error" wx:if="{{slackInputError}}">{{slackInputError}}</text>
+        <view class="slack-quick-row">
+          <view class="slack-quick-chip {{index === 0 ? '' : 'slack-quick-chip--gap'}}" wx:for="{{slackQuickOptions}}" wx:key="*this" data-minutes="{{item}}" bindtap="onSlackQuickAdd" hover-class="slack-quick-chip--press" aria-role="button" aria-label="加 {{item}} 分钟">+{{item}}</view>
+        </view>
+        <view class="slack-preview-row">
+          <text class="slack-preview-label">预计折合</text>
+          <text class="slack-preview-value">{{slackPreviewText}}</text>
+        </view>
+        <text class="slack-limit">{{slackLimitText}}</text>
+      </view>
+
+      <view class="slack-actions">
+        <view wx:if="{{slack.hasRecord}}" class="slack-clear" bindtap="onSlackClear" hover-class="slack-clear--press" aria-role="button" aria-label="清空今日摸鱼">清空今日</view>
+        <button class="slack-save" bindtap="onSlackSave" hover-class="slack-save--press">保存记录</button>
+      </view>
+      <text class="sheet-footer">摸鱼收入 = 摸鱼时长 ÷ 3600 × 本月折算时薪，已包含在今日已赚中，不会额外增加。只计薪时段有效，午休、下班后和休息日不计薪。</text>
     </view>
   </view>
 </view>

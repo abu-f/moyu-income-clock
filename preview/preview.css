@@ -260,6 +260,12 @@ body.preview--index .holiday-card {
   text-align: left;
 }
 
+body.preview--index .slack-card {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
 body.preview--index .hero-card,
 body.preview--index .ledger-card,
 body.preview--index .sample-banner {
@@ -292,6 +298,10 @@ body.preview--index .tool-btn {
     background-color: #f9f9fb;
   }
 
+  .slack-card:hover {
+    background-color: #fbfbfd;
+  }
+
   .hero-card:hover,
   .ledger-card:hover {
     background-color: #fbfbfd;
@@ -304,6 +314,18 @@ body.preview--index .tool-btn {
   .weekday-chip:hover {
     border-color: #b3d5ff;
   }
+
+  .slack-quick-chip:hover {
+    background-color: #e8e8ed;
+  }
+
+  .slack-save:hover {
+    background-color: #0066cc;
+  }
+}
+
+.slack-input::placeholder {
+  color: #c7c7cc;
 }
 
 .tool-btn:active,
