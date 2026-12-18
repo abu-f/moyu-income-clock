@@ -1,0 +1,140 @@
+<view class="page">
+  <view class="content">
+    <view class="intro">
+      <text class="intro-eyebrow">MY WORK CLOCK</text>
+      <text class="intro-title">把每一秒，算得明明白白。</text>
+      <text class="intro-sub">按你的工作节奏设置，修改后保存。数据只保存在本机。</text>
+    </view>
+
+    <view class="section">
+      <text class="section-title">薪资与隐私</text>
+      <view class="card">
+        <view class="field-row" id="field-monthlySalary">
+          <view class="field-main">
+            <text class="field-label">月薪</text>
+            <text class="field-hint">税前、税后都可以</text>
+          </view>
+          <view class="salary-input-wrap {{errors.monthlySalary ? 'input-wrap--error' : ''}}">
+            <text class="salary-prefix">¥</text>
+            <input class="salary-input" type="digit" value="{{form.monthlySalary}}" maxlength="10" placeholder="请输入月薪" placeholder-class="input-placeholder" bindinput="onSalaryInput" aria-label="月薪" />
+          </view>
+        </view>
+        <text class="field-error" wx:if="{{errors.monthlySalary}}">{{errors.monthlySalary}}</text>
+        <view class="row-divider"></view>
+        <view class="switch-row">
+          <view class="field-main">
+            <text class="field-label">隐藏金额</text>
+            <text class="field-hint">开启后，所有金额均显示为 ***</text>
+          </view>
+          <switch class="switch-control" checked="{{form.hideTotals}}" color="#0071e3" bindchange="onHideTotalsChange" aria-label="隐藏金额" />
+        </view>
+      </view>
+    </view>
+
+    <view class="section">
+      <text class="section-title">工作时间</text>
+      <view class="card">
+        <view class="picker-row" id="field-startTime">
+          <view class="field-main">
+            <text class="field-label">上班时间</text>
+          </view>
+          <picker mode="time" value="{{form.startTime}}" bindchange="onStartChange">
+            <view class="picker-box">{{form.startTime}}<text class="picker-arrow">›</text></view>
+          </picker>
+        </view>
+        <text class="field-error" wx:if="{{errors.startTime}}">{{errors.startTime}}</text>
+        <view class="row-divider"></view>
+        <view class="picker-row" id="field-endTime">
+          <view class="field-main">
+            <text class="field-label">下班时间</text>
+          </view>
+          <picker mode="time" value="{{form.endTime}}" bindchange="onEndChange">
+            <view class="picker-box">{{form.endTime}}<text class="picker-arrow">›</text></view>
+          </picker>
+        </view>
+        <text class="field-error" wx:if="{{errors.endTime}}">{{errors.endTime}}</text>
+        <view class="row-divider"></view>
+        <view class="switch-row">
+          <view class="field-main">
+            <text class="field-label">午休不计薪</text>
+            <text class="field-hint">午休时段会从今日工作时长中扣除</text>
+          </view>
+          <switch class="switch-control" checked="{{form.lunchEnabled}}" color="#0071e3" bindchange="onLunchToggle" aria-label="午休不计薪" />
+        </view>
+        <view wx:if="{{form.lunchEnabled}}">
+          <view class="row-divider"></view>
+          <view class="picker-row" id="field-lunchStart">
+            <view class="field-main">
+              <text class="field-label">午休开始</text>
+            </view>
+            <picker mode="time" value="{{form.lunchStart}}" bindchange="onLunchStartChange">
+              <view class="picker-box">{{form.lunchStart}}<text class="picker-arrow">›</text></view>
+            </picker>
+          </view>
+          <text class="field-error" wx:if="{{errors.lunchStart}}">{{errors.lunchStart}}</text>
+          <view class="row-divider"></view>
+          <view class="picker-row" id="field-lunchEnd">
+            <view class="field-main">
+              <text class="field-label">午休结束</text>
+            </view>
+            <picker mode="time" value="{{form.lunchEnd}}" bindchange="onLunchEndChange">
+              <view class="picker-box">{{form.lunchEnd}}<text class="picker-arrow">›</text></view>
+            </picker>
+          </view>
+          <text class="field-error" wx:if="{{errors.lunchEnd}}">{{errors.lunchEnd}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="section">
+      <text class="section-title">工作日与发薪日</text>
+      <view class="card">
+        <view class="block-head" id="field-workDays">
+          <text class="field-label">工作日</text>
+          <text class="field-hint">选择每周需要上班的日子</text>
+        </view>
+        <view class="weekday-row">
+          <view class="weekday-chip {{index === 0 ? '' : 'weekday-chip--gap'}} {{item.selected ? 'weekday-chip--active' : ''}}" wx:for="{{weekdayOptions}}" wx:key="value" data-day="{{item.value}}" bindtap="onWorkdayTap" hover-class="weekday-chip--press" aria-role="checkbox" aria-checked="{{item.selected}}">{{item.label}}</view>
+        </view>
+        <text class="field-error" wx:if="{{errors.workDays}}">{{errors.workDays}}</text>
+        <view class="row-divider"></view>
+        <view class="picker-row" id="field-payday">
+          <view class="field-main">
+            <text class="field-label">发薪日</text>
+            <text class="field-hint">每月这一天发工资，小月自动取月末</text>
+          </view>
+          <picker mode="selector" range="{{paydayRange}}" value="{{form.paydayIndex}}" bindchange="onPaydayChange">
+            <view class="picker-box">{{form.paydayText}}<text class="picker-arrow">›</text></view>
+          </picker>
+        </view>
+        <text class="field-error" wx:if="{{errors.payday}}">{{errors.payday}}</text>
+        <view class="row-divider"></view>
+        <view class="picker-row" id="field-careerStart">
+          <view class="field-main">
+            <text class="field-label">入职日期</text>
+            <text class="field-hint">用来计算牛马生涯与累计牛马费</text>
+          </view>
+          <picker mode="date" value="{{form.careerStart}}" start="1980-01-01" end="{{todayKey}}" bindchange="onCareerStartChange">
+            <view class="picker-box">{{form.careerStart}}<text class="picker-arrow">›</text></view>
+          </picker>
+        </view>
+        <text class="field-error" wx:if="{{errors.careerStart}}">{{errors.careerStart}}</text>
+      </view>
+    </view>
+
+    <view class="formula-card">
+      <text class="formula-title">计薪口径</text>
+      <text class="formula-line">本月折算时薪 = 月薪 ÷ 本月工作日 ÷ 每日计薪工时</text>
+      <text class="formula-line">今日已赚 = 今日已计薪秒数 ÷ 3600 × 时薪</text>
+      <text class="formula-line">本月已赚 = 本月已计薪秒数 ÷ 3600 × 时薪</text>
+      <text class="formula-line">午休时段不计薪；工作日按所选星期统计，未自动扣除法定节假日。</text>
+      <text class="formula-line formula-line--muted">收入为趣味估算，不代表实际工资单；未考虑个税、社保、奖金与加班费。</text>
+    </view>
+
+    <view class="reset-link" bindtap="onReset" hover-class="reset-link--press" aria-role="button">恢复默认设置</view>
+  </view>
+
+  <view class="save-bar">
+    <button class="save-btn" hover-class="save-btn--press" bindtap="onSave">保存设置</button>
+  </view>
+</view>

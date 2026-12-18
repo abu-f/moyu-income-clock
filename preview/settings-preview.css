@@ -1,0 +1,149 @@
+/* 浏览器里替代微信原生 input / picker / switch 的控件样式。 */
+input,
+select {
+  font-family: inherit;
+}
+
+.salary-input {
+  border: 0;
+  outline: none;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.salary-input:focus-visible {
+  outline: 2px solid #0071e3;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.picker-box {
+  position: relative;
+  cursor: pointer;
+}
+
+.picker-input {
+  position: relative;
+  display: block;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: right;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.picker-input:focus-visible {
+  outline: 2px solid #0071e3;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.picker-input--time {
+  width: 54px;
+}
+
+.picker-input--date {
+  width: 95px;
+}
+
+.picker-select {
+  width: 46px;
+  padding-right: 0;
+}
+
+.picker-input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.picker-input::-webkit-datetime-edit {
+  padding: 0;
+}
+
+.wx-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 52px;
+  height: 32px;
+  margin: 0;
+  border: 0;
+  border-radius: 16px;
+  background: #e9e9eb;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.wx-switch::after {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 4px rgba(30, 62, 55, 0.18);
+  content: "";
+  transition: transform 0.2s ease;
+}
+
+.wx-switch:checked {
+  background: #0071e3;
+}
+
+.wx-switch:checked::after {
+  transform: translateX(20px);
+}
+
+.wx-switch:focus-visible {
+  outline: 2px solid #0071e3;
+  outline-offset: 2px;
+}
+
+#lunchFields[hidden] {
+  display: none;
+}
+
+.reset-link {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.preview-toast {
+  position: fixed;
+  bottom: 98px;
+  left: 50%;
+  z-index: 200;
+  max-width: 80vw;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(29, 29, 31, 0.92);
+  color: #ffffff;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+  transform: translateX(-50%);
+}

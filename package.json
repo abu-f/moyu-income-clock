@@ -1,0 +1,9 @@
+{
+  "name": "moyu-income-clock",
+  "version": "1.0.0",
+  "private": true,
+  "description": "摸鱼收入时钟 - 原生微信小程序",
+  "scripts": {
+    "test": "node --test tests/"
+  }
+}

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f5f7">
+  <title>摸鱼收入时钟 · 浏览器预览</title>
+  <link rel="stylesheet" href="index.generated.css">
+  <link rel="stylesheet" href="preview.css">
+</head>
+<body class="preview preview--index">
+  <div class="phone">
+    <header class="wx-top">
+      <div class="status-bar" aria-hidden="true">
+        <span class="status-time" id="statusTime">11:30</span>
+        <div class="status-right">
+          <span class="status-5g">5G</span>
+          <span class="status-signal"><i></i><i></i><i></i><i></i></span>
+          <svg class="status-wifi" viewBox="0 0 16 12" fill="none" aria-hidden="true">
+            <path d="M1 4.5C5 1 11 1 15 4.5M3.5 7C6 5 10 5 12.5 7M6 9.5c1.2-.9 2.8-.9 4 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="8" cy="11" r="1" fill="currentColor"/>
+          </svg>
+          <span class="status-battery"><i></i></span>
+        </div>
+      </div>
+      <div class="nav-bar">
+        <span class="nav-home" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 11.5 12 4l9 7.5M5.5 10v9h4.2v-5.2h4.6V19h4.2v-9"/>
+          </svg>
+        </span>
+        <span class="nav-title">摸鱼收入时钟</span>
+        <span class="capsule" aria-hidden="true">
+          <span class="capsule-dots">•••</span>
+          <span class="capsule-divider"></span>
+          <span class="capsule-circle"></span>
+        </span>
+      </div>
+    </header>
+
+    <main class="page">
+      <div class="content">
+        <div class="topbar">
+          <div class="date-block">
+            <span class="date-main" id="dateMonthDayText"></span>
+            <span class="date-sub"><span id="dateYearText"></span> · <span id="dateWeekdayText"></span> · <span id="timeText"></span></span>
+          </div>
+          <div class="toolbar">
+            <button type="button" class="tool-btn" id="privacyBtn" data-tool="privacy" aria-label="隐藏所有金额">
+              <img class="tool-icon" id="privacyIcon" src="../assets/icons/eye.png" alt="">
+            </button>
+            <button type="button" class="tool-btn" data-tool="settings" aria-label="收入设置">
+              <img class="tool-icon" src="../assets/icons/sliders.png" alt="">
+            </button>
+          </div>
+        </div>
+
+        <div class="sample-banner" id="sampleBanner" data-role="go-settings" role="button" tabindex="0" aria-label="当前显示示例数据，去设置真实薪资" hidden>
+          <span class="sample-dot"></span>
+          <span class="sample-text">当前显示示例数据</span>
+          <span class="sample-action">去设置真实薪资 ›</span>
+        </div>
+
+        <section class="hero-card" data-tool="detail" role="button" tabindex="0" aria-label="查看今日收入明细">
+          <div class="badge-row">
+            <div class="badge badge--status">
+              <span class="status-dot" id="statusDot"></span>
+              <span id="statusText"></span>
+            </div>
+          </div>
+
+          <span class="hero-label">今日已赚</span>
+          <div class="hero-amount-row">
+            <span class="hero-currency">¥</span>
+            <span class="hero-amount" id="earnedTodayText"></span>
+          </div>
+
+          <div class="progress-block" id="todayProgressBlock">
+            <div class="progress-head">
+              <span class="progress-label">今日进度</span>
+              <span class="progress-value" id="todayProgressText"></span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="todayProgressFill"></div>
+            </div>
+          </div>
+
+          <div class="metrics">
+            <div class="metric">
+              <span class="metric-label">今日工作时长</span>
+              <span class="metric-value" id="workedTodayText"></span>
+            </div>
+            <div class="metric metric--line">
+              <span class="metric-label">本月折算时薪</span>
+              <span class="metric-value" id="hourlyRateText"></span>
+            </div>
+            <div class="metric metric--line">
+              <span class="metric-label">午休已休</span>
+              <span class="metric-value" id="restText"></span>
+            </div>
+          </div>
+
+          <div class="card-link-row">
+            <span class="card-link-text">查看收入明细</span>
+            <img class="card-link-icon" src="../assets/icons/chevron-right.png" alt="">
+          </div>
+        </section>
+
+        <section class="countdown-card" aria-live="polite">
+          <div class="countdown-copy">
+            <span class="countdown-label" id="countdownLabel"></span>
+            <span class="countdown-caption" id="countdownCaption"></span>
+          </div>
+          <span class="countdown-value" id="countdownValue"></span>
+        </section>
+
+        <section class="ledger-card" data-tool="summary" role="button" tabindex="0" aria-label="查看本月小结">
+          <div class="ledger-row">
+            <div class="ledger-cell">
+              <span class="ledger-label">本月工作日</span>
+              <div class="ledger-value-row">
+                <span class="ledger-value" id="monthWorkDays"></span>
+                <span class="ledger-unit">天</span>
+              </div>
+              <span class="ledger-note">按周统计 · 余 <span id="remainingWorkDays"></span> 天</span>
+            </div>
+            <div class="ledger-divider"></div>
+            <div class="ledger-cell">
+              <span class="ledger-label">本月已赚</span>
+              <div class="ledger-value-row">
+                <span class="ledger-value ledger-value--money" id="monthEarnedText"></span>
+              </div>
+              <span class="ledger-note">按本月工作日折算</span>
+            </div>
+          </div>
+          <div class="ledger-hr"></div>
+          <div class="ledger-row">
+            <div class="ledger-cell">
+              <span class="ledger-label">牛马生涯</span>
+              <div class="ledger-value-row">
+                <span class="ledger-value" id="careerDays"></span>
+                <span class="ledger-unit">天</span>
+              </div>
+              <span class="ledger-note"><span id="rankText"></span> · <span id="careerStartShortText"></span> 入职</span>
+            </div>
+            <div class="ledger-divider"></div>
+            <div class="ledger-cell">
+              <span class="ledger-label">累计牛马费</span>
+              <div class="ledger-value-row">
+                <span class="ledger-value ledger-value--money" id="careerEarnedText"></span>
+              </div>
+              <span class="ledger-note">入职以来估算</span>
+            </div>
+          </div>
+          <div class="ledger-hr"></div>
+          <div class="ledger-row ledger-row--next">
+            <div class="ledger-cell">
+              <span class="ledger-label">明天</span>
+              <span class="ledger-next-value" id="tomorrowLabel"></span>
+            </div>
+            <div class="ledger-divider"></div>
+            <div class="ledger-cell">
+              <span class="ledger-label" id="paydayLabel"></span>
+              <span class="ledger-next-value" id="paydayText"></span>
+            </div>
+          </div>
+          <div class="ledger-hr"></div>
+          <div class="card-link-row">
+            <span class="card-link-text">查看本月小结</span>
+            <img class="card-link-icon" src="../assets/icons/chevron-right.png" alt="">
+          </div>
+        </section>
+
+        <button type="button" class="holiday-card" data-tool="holidays" aria-label="查看假期清单">
+          <span class="holiday-copy">
+            <span class="holiday-kicker">下一个假期</span>
+            <span class="holiday-text" id="holidayText"></span>
+          </span>
+          <img class="holiday-chevron" src="../assets/icons/chevron-right.png" alt="">
+        </button>
+
+        <button type="button" class="quote-row" id="quoteBtn" aria-label="换一句打工人语录">
+          <span class="quote-text" id="quoteText"></span>
+        </button>
+
+        <div class="page-notes">
+          <span class="page-note">数据仅保存在本机 · 收入为估算，实际以工资单为准</span>
+          <span class="page-note">工作日按所选星期统计，未自动扣除法定节假日</span>
+        </div>
+      </div>
+    </main>
+
+    <div class="sheet-mask" id="sheetMask" hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <div class="sheet-heading">
+            <span class="sheet-title" id="sheetTitle"></span>
+            <span class="sheet-subtitle" id="sheetSubtitle"></span>
+          </div>
+          <button type="button" class="sheet-close" id="sheetClose" aria-label="关闭">×</button>
+        </div>
+        <div class="sheet-rows" id="sheetRows"></div>
+        <p class="sheet-footer" id="sheetFooter"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="../utils/date.js"></script>
+  <script src="../utils/holidays.js"></script>
+  <script src="../utils/salary.js"></script>
+  <script src="preview.js"></script>
+</body>
+</html>

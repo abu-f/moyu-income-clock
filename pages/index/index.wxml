@@ -1,0 +1,171 @@
+<view class="page">
+  <view class="content">
+    <view class="topbar">
+      <view class="date-block">
+        <text class="date-main">{{dateMonthDayText}}</text>
+        <text class="date-sub">{{dateYearText}} · {{dateWeekdayText}} · {{timeText}}</text>
+      </view>
+      <view class="toolbar">
+        <view class="tool-btn" hover-class="tool-btn--press" bindtap="onToolTap" data-tool="privacy" aria-role="button" aria-label="{{privacyAriaLabel}}">
+          <image class="tool-icon" src="{{hideTotals ? '/assets/icons/eye-slash.png' : '/assets/icons/eye.png'}}" mode="aspectFit" />
+        </view>
+        <view class="tool-btn" hover-class="tool-btn--press" bindtap="onToolTap" data-tool="settings" aria-role="button" aria-label="收入设置">
+          <image class="tool-icon" src="/assets/icons/sliders.png" mode="aspectFit" />
+        </view>
+      </view>
+    </view>
+
+    <view class="sample-banner" wx:if="{{isSampleData}}" hover-class="sample-banner--press" bindtap="goSettings" aria-role="button" aria-label="当前显示示例数据，去设置真实薪资">
+      <view class="sample-dot"></view>
+      <text class="sample-text">当前显示示例数据</text>
+      <text class="sample-action">去设置真实薪资 ›</text>
+    </view>
+
+    <view class="hero-card" hover-class="hero-card--press" bindtap="onToolTap" data-tool="detail" aria-role="button" aria-label="查看今日收入明细">
+      <view class="badge-row">
+        <view class="badge badge--status">
+          <view class="status-dot status-dot--{{statusKey}}"></view>
+          <text>{{statusText}}</text>
+        </view>
+      </view>
+
+      <text class="hero-label">今日已赚</text>
+      <view class="hero-amount-row">
+        <text class="hero-currency">¥</text>
+        <text class="hero-amount {{earnedTodaySizeClass}}">{{earnedTodayText}}</text>
+      </view>
+
+      <view class="progress-block" wx:if="{{workday}}">
+        <view class="progress-head">
+          <text class="progress-label">今日进度</text>
+          <text class="progress-value">{{todayProgressText}}</text>
+        </view>
+        <view class="progress-track">
+          <view class="progress-fill" style="width:{{todayProgressPercent}}%;"></view>
+        </view>
+      </view>
+
+      <view class="metrics">
+        <view class="metric">
+          <text class="metric-label">今日工作时长</text>
+          <text class="metric-value">{{workedTodayText}}</text>
+        </view>
+        <view class="metric metric--line">
+          <text class="metric-label">本月折算时薪</text>
+          <text class="metric-value">{{hourlyRateText}}</text>
+        </view>
+        <view class="metric metric--line">
+          <text class="metric-label">午休已休</text>
+          <text class="metric-value">{{restText}}</text>
+        </view>
+      </view>
+
+      <view class="card-link-row">
+        <text class="card-link-text">查看收入明细</text>
+        <image class="card-link-icon" src="/assets/icons/chevron-right.png" mode="aspectFit" />
+      </view>
+    </view>
+
+    <view class="countdown-card">
+      <view class="countdown-copy">
+        <text class="countdown-label">{{countdownLabel}}</text>
+        <text class="countdown-caption" wx:if="{{countdownMode === 'countdown'}}">今天 {{endTimeText}} 结束</text>
+      </view>
+      <text class="countdown-value {{countdownMode === 'countdown' ? '' : 'countdown-value--text'}}">{{countdownText}}</text>
+    </view>
+
+    <view class="ledger-card" hover-class="ledger-card--press" bindtap="onToolTap" data-tool="summary" aria-role="button" aria-label="查看本月小结">
+      <view class="ledger-row">
+        <view class="ledger-cell">
+          <text class="ledger-label">本月工作日</text>
+          <view class="ledger-value-row">
+            <text class="ledger-value">{{monthWorkDays}}</text>
+            <text class="ledger-unit">天</text>
+          </view>
+          <text class="ledger-note">按周统计 · 余 {{remainingWorkDays}} 天</text>
+        </view>
+        <view class="ledger-divider"></view>
+        <view class="ledger-cell">
+          <text class="ledger-label">本月已赚</text>
+          <view class="ledger-value-row">
+            <text class="ledger-value ledger-value--money {{monthEarnedSizeClass}}">{{monthEarnedText}}</text>
+          </view>
+          <text class="ledger-note">按本月工作日折算</text>
+        </view>
+      </view>
+      <view class="ledger-hr"></view>
+      <view class="ledger-row">
+        <view class="ledger-cell">
+          <text class="ledger-label">牛马生涯</text>
+          <view class="ledger-value-row">
+            <text class="ledger-value">{{careerDays}}</text>
+            <text class="ledger-unit">天</text>
+          </view>
+          <text class="ledger-note">{{rankText}} · {{careerStartShortText}} 入职</text>
+        </view>
+        <view class="ledger-divider"></view>
+        <view class="ledger-cell">
+          <text class="ledger-label">累计牛马费</text>
+          <view class="ledger-value-row">
+            <text class="ledger-value ledger-value--money {{careerEarnedSizeClass}}">{{careerEarnedText}}</text>
+          </view>
+          <text class="ledger-note">入职以来估算</text>
+        </view>
+      </view>
+      <view class="ledger-hr"></view>
+      <view class="ledger-row ledger-row--next">
+        <view class="ledger-cell">
+          <text class="ledger-label">明天</text>
+          <text class="ledger-next-value">{{tomorrowLabel}}</text>
+        </view>
+        <view class="ledger-divider"></view>
+        <view class="ledger-cell">
+          <text class="ledger-label">{{paydayLabel}}</text>
+          <text class="ledger-next-value">{{paydayText}}</text>
+        </view>
+      </view>
+      <view class="ledger-hr"></view>
+      <view class="card-link-row">
+        <text class="card-link-text">查看本月小结</text>
+        <image class="card-link-icon" src="/assets/icons/chevron-right.png" mode="aspectFit" />
+      </view>
+    </view>
+
+    <view class="holiday-card" hover-class="holiday-card--press" bindtap="onToolTap" data-tool="holidays" aria-role="button" aria-label="查看假期清单">
+      <view class="holiday-copy">
+        <text class="holiday-kicker">下一个假期</text>
+        <text class="holiday-text">{{holidayText}}</text>
+      </view>
+      <image class="holiday-chevron" src="/assets/icons/chevron-right.png" mode="aspectFit" />
+    </view>
+
+    <view class="quote-row" hover-class="quote-row--press" bindtap="onQuoteTap" aria-role="button" aria-label="换一句打工人语录">
+      <text class="quote-text">{{quoteText}}</text>
+    </view>
+
+    <view class="page-notes">
+      <text class="page-note">数据仅保存在本机 · 收入为估算，实际以工资单为准</text>
+      <text class="page-note">工作日按所选星期统计，未自动扣除法定节假日</text>
+    </view>
+  </view>
+
+  <view class="sheet-mask" wx:if="{{sheet.visible}}" bindtap="closeSheet" catchtouchmove="noop">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="sheet-head">
+        <view class="sheet-heading">
+          <text class="sheet-title">{{sheet.title}}</text>
+          <text class="sheet-subtitle">{{sheet.subtitle}}</text>
+        </view>
+        <view class="sheet-close" bindtap="closeSheet" hover-class="sheet-close--press" aria-role="button" aria-label="关闭">×</view>
+      </view>
+      <view class="sheet-rows">
+        <view class="sheet-row" wx:for="{{sheet.rows}}" wx:key="label">
+          <text class="sheet-row-label">{{item.label}}</text>
+          <text class="sheet-row-value {{item.accent ? 'sheet-row-value--accent' : ''}}">{{item.value}}</text>
+        </view>
+      </view>
+      <text class="sheet-footer">{{sheet.footer}}</text>
+    </view>
+  </view>
+</view>

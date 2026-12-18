@@ -1,0 +1,334 @@
+/* 浏览器预览外壳：模拟微信状态栏、导航栏与手机视口。 */
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  background: #e5e5ea;
+  color: #1d1d1f;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid #0071e3;
+  outline-offset: 2px;
+}
+
+p {
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.phone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 390px;
+  min-height: 100vh;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #f5f5f7;
+}
+
+.wx-top {
+  flex-shrink: 0;
+}
+
+.status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 24px;
+  padding: 0 15px;
+  color: #1d1d1f;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.status-time {
+  min-width: 42px;
+  letter-spacing: 0.2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.status-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.status-5g {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.status-signal {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1.5px;
+  height: 11px;
+}
+
+.status-signal i {
+  display: block;
+  width: 2.5px;
+  border-radius: 1px;
+  background: #1d1d1f;
+}
+
+.status-signal i:nth-child(1) { height: 4px; }
+.status-signal i:nth-child(2) { height: 6px; }
+.status-signal i:nth-child(3) { height: 8px; }
+.status-signal i:nth-child(4) { height: 10px; }
+
+.status-wifi {
+  display: block;
+  width: 15px;
+  height: 11px;
+  color: #1d1d1f;
+}
+
+.status-battery {
+  position: relative;
+  display: block;
+  width: 23px;
+  height: 11px;
+  padding: 1px;
+  border: 1px solid #1d1d1f;
+  border-radius: 3px;
+}
+
+.status-battery i {
+  display: block;
+  width: 86%;
+  height: 100%;
+  border-radius: 1.5px;
+  background: #1d1d1f;
+}
+
+.status-battery::after {
+  position: absolute;
+  top: 2.5px;
+  right: -3px;
+  width: 2px;
+  height: 4px;
+  border-radius: 0 1px 1px 0;
+  background: #1d1d1f;
+  content: "";
+}
+
+.nav-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+}
+
+.nav-title {
+  color: #1d1d1f;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  line-height: 1.2;
+}
+
+.nav-home {
+  position: absolute;
+  top: 50%;
+  left: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  color: #1d1d1f;
+  text-decoration: none;
+  transform: translateY(-50%);
+}
+
+.nav-home svg {
+  width: 23px;
+  height: 23px;
+}
+
+.capsule {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  width: 88px;
+  height: 32px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.5);
+  color: #1d1d1f;
+}
+
+.capsule-dots {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 1px;
+  transform: translateY(-1px);
+}
+
+.capsule-divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.capsule-circle {
+  position: relative;
+  display: block;
+  width: 15px;
+  height: 15px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.capsule-circle::after {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  bottom: 3px;
+  left: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+/* 覆盖 WXSS 里的 page 容器尺寸，把页面放进预览外壳。 */
+body.preview--index .page,
+body.preview--settings .page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: transparent;
+  scrollbar-width: none;
+}
+
+body.preview--index .page::-webkit-scrollbar,
+body.preview--settings .page::-webkit-scrollbar {
+  display: none;
+}
+
+body.preview--index .page {
+  padding: 12px 20px 0;
+}
+
+body.preview--settings .page {
+  padding: 0;
+}
+
+body.preview--index .quote-row {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+
+body.preview--index .holiday-card {
+  width: 100%;
+  text-align: left;
+}
+
+body.preview--index .hero-card,
+body.preview--index .ledger-card,
+body.preview--index .sample-banner {
+  cursor: pointer;
+}
+
+body.preview--index .tool-btn {
+  flex-shrink: 0;
+}
+
+@media (hover: hover) {
+  .tool-btn:hover {
+    background-color: #dcdce1;
+  }
+
+  .slogan-pill:hover {
+    background-color: #d9e9ff;
+  }
+
+  .quote-row:hover {
+    opacity: 0.65;
+  }
+
+  .help-btn:hover,
+  .sheet-close:hover {
+    background-color: #e8e8ed;
+  }
+
+  .holiday-card:hover {
+    background-color: #f9f9fb;
+  }
+
+  .hero-card:hover,
+  .ledger-card:hover {
+    background-color: #fbfbfd;
+  }
+
+  .sample-banner:hover {
+    background-color: #d9e9ff;
+  }
+
+  .weekday-chip:hover {
+    border-color: #b3d5ff;
+  }
+}
+
+.tool-btn:active,
+.slogan-pill:active,
+.help-btn:active {
+  background-color: #e0e0e5;
+}
+
+@media (min-width: 600px) {
+  body {
+    padding: 28px 0;
+  }
+
+  .phone {
+    height: 844px;
+    min-height: 0;
+    border-radius: 34px;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.18);
+  }
+
+  .sheet-mask {
+    position: absolute;
+  }
+
+  body.preview--settings .save-bar {
+    position: absolute;
+  }
+}
