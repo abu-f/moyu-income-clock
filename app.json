@@ -5,9 +5,9 @@
   ],
   "window": {
     "navigationBarTitleText": "摸鱼收入时钟",
-    "navigationBarBackgroundColor": "#f5f5f7",
+    "navigationBarBackgroundColor": "#eef7ff",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#f5f5f7",
+    "backgroundColor": "#eef7ff",
     "backgroundTextStyle": "dark"
   },
   "style": "v2",

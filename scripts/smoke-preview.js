@@ -167,6 +167,8 @@ function connect(webSocketDebuggerUrl) {
     assert.equal(await evaluate("document.getElementById('slackCard').hidden"), false);
     assert.equal(await evaluate("document.getElementById('slackValue').textContent"), '记一笔');
     assert.equal(await evaluate("document.getElementById('slackNote').textContent"), '只记今天 · 午休和下班后不算');
+    assert.ok(await evaluate("document.querySelector('.tool-btn').getBoundingClientRect().width >= 44"));
+    assert.ok(await evaluate("document.querySelector('.tool-btn').getBoundingClientRect().height >= 44"));
 
     await evaluate("document.getElementById('slackCard').click()");
     assert.equal(await evaluate("document.getElementById('slackSheetMask').hidden"), false);
@@ -174,6 +176,8 @@ function connect(webSocketDebuggerUrl) {
     assert.match(await evaluate("document.getElementById('slackLimit').textContent"), /180 分钟/);
     assert.equal(await evaluate("document.getElementById('slackSummary').hidden"), true);
     assert.equal(await evaluate("document.getElementById('slackClear').hidden"), true);
+    assert.ok(await evaluate("document.getElementById('slackSheetClose').getBoundingClientRect().width >= 44"));
+    assert.ok(await evaluate("document.querySelector('.slack-quick-chip').getBoundingClientRect().height >= 44"));
     await evaluate("document.querySelector('.slack-quick-chip[data-add=\"15\"]').click()");
     assert.equal(await evaluate("document.getElementById('slackInput').value"), '15');
     assert.equal(await evaluate("document.getElementById('slackPreview').textContent"), '¥15.42');
@@ -244,6 +248,16 @@ function connect(webSocketDebuggerUrl) {
     await sleep(200);
     assert.equal(await evaluate("document.getElementById('salaryInput').value"), '11348');
     assert.equal(await evaluate("document.querySelectorAll('.weekday-chip--active').length"), 5);
+    assert.ok(await evaluate("document.querySelector('.weekday-chip').getBoundingClientRect().width >= 44"));
+    assert.ok(await evaluate("document.querySelector('.weekday-chip').getBoundingClientRect().height >= 44"));
+    assert.ok(await evaluate("document.getElementById('salaryWrap').getBoundingClientRect().height >= 44"));
+    assert.ok(await evaluate("document.getElementById('resetBtn').getBoundingClientRect().height >= 44"));
+
+    const hideTotalsBefore = await evaluate("document.getElementById('hideTotals').checked");
+    await evaluate("document.querySelector('.switch-row[data-switch=\"hideTotals\"] .field-hint').click()");
+    assert.equal(await evaluate("document.getElementById('hideTotals').checked"), !hideTotalsBefore);
+    await evaluate("document.querySelector('.switch-row[data-switch=\"hideTotals\"] .field-hint').click()");
+    assert.equal(await evaluate("document.getElementById('hideTotals').checked"), hideTotalsBefore);
 
     await evaluate("document.getElementById('salaryInput').value = '20000'; document.getElementById('salaryInput').dispatchEvent(new Event('input', { bubbles: true })); document.getElementById('saveBtn').click()");
     await waitFor("location.pathname.endsWith('/preview/index.html') && document.readyState === 'complete'", 6000);

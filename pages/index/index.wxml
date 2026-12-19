@@ -1,5 +1,15 @@
 <view class="page">
+  <view class="page-bubble page-bubble--one"></view>
+  <view class="page-bubble page-bubble--two"></view>
+  <view class="page-bubble page-bubble--three"></view>
   <view class="content">
+    <view class="brand-row">
+      <view class="brand-pill">
+        <view class="brand-pill-dot"></view>
+        <text class="brand-pill-text">大肥鱼 · 摸鱼营业中</text>
+      </view>
+    </view>
+
     <view class="topbar">
       <view class="date-block">
         <text class="date-main">{{dateMonthDayText}}</text>
@@ -7,10 +17,11 @@
       </view>
       <view class="toolbar">
         <view class="tool-btn" hover-class="tool-btn--press" bindtap="onToolTap" data-tool="privacy" aria-role="button" aria-label="{{privacyAriaLabel}}">
-          <image class="tool-icon" src="{{hideTotals ? '/assets/icons/eye-slash.png' : '/assets/icons/eye.png'}}" mode="aspectFit" />
+          <image class="tool-icon" src="{{hideTotals ? '/assets/icons/eye-slash.png' : '/assets/icons/eye.png'}}" mode="aspectFit" aria-hidden="true" />
         </view>
-        <view class="tool-btn" hover-class="tool-btn--press" bindtap="onToolTap" data-tool="settings" aria-role="button" aria-label="收入设置">
-          <image class="tool-icon" src="/assets/icons/sliders.png" mode="aspectFit" />
+        <view class="tool-btn tool-btn--settings" hover-class="tool-btn--press" bindtap="onToolTap" data-tool="settings" aria-role="button" aria-label="收入设置">
+          <image class="tool-icon" src="/assets/icons/sliders.png" mode="aspectFit" aria-hidden="true" />
+          <text class="tool-label">设置</text>
         </view>
       </view>
     </view>
@@ -22,10 +33,18 @@
     </view>
 
     <view class="hero-card" hover-class="hero-card--press" bindtap="onToolTap" data-tool="detail" aria-role="button" aria-label="查看今日收入明细">
-      <view class="badge-row">
+      <view class="hero-head">
         <view class="badge badge--status">
           <view class="status-dot status-dot--{{statusKey}}"></view>
           <text>{{statusText}}</text>
+        </view>
+        <view class="hero-mascot-wrap">
+          <view class="hero-bubble hero-bubble--one"></view>
+          <view class="hero-bubble hero-bubble--two"></view>
+          <view class="hero-bubble hero-bubble--three"></view>
+          <view class="hero-mascot-circle">
+            <image class="hero-mascot" src="/assets/whale/dsniang.png" mode="aspectFit" aria-hidden="true" />
+          </view>
         </view>
       </view>
 
@@ -75,6 +94,9 @@
     </view>
 
     <view class="slack-card" wx:if="{{workday}}" hover-class="slack-card--press" bindtap="openSlackSheet" aria-role="button" aria-label="记录今日摸鱼时间">
+      <view class="slack-icon-wrap">
+        <image class="slack-icon" src="/assets/icons/fish.png" mode="aspectFit" aria-hidden="true" />
+      </view>
       <view class="slack-main">
         <text class="slack-title">今日摸鱼</text>
         <text class="slack-note" wx:if="{{slack.hasRecord}}">{{slack.durationText}} · 已含在今日已赚中</text>
@@ -96,9 +118,8 @@
           </view>
           <text class="ledger-note">按周统计 · 余 {{remainingWorkDays}} 天</text>
         </view>
-        <view class="ledger-divider"></view>
-        <view class="ledger-cell">
-          <text class="ledger-label">本月已赚</text>
+            <view class="ledger-cell ledger-cell--right">
+              <text class="ledger-label">本月已赚</text>
           <view class="ledger-value-row">
             <text class="ledger-value ledger-value--money {{monthEarnedSizeClass}}">{{monthEarnedText}}</text>
           </view>
@@ -115,9 +136,8 @@
           </view>
           <text class="ledger-note">{{rankText}} · {{careerStartShortText}} 入职</text>
         </view>
-        <view class="ledger-divider"></view>
-        <view class="ledger-cell">
-          <text class="ledger-label">累计牛马费</text>
+            <view class="ledger-cell ledger-cell--right">
+              <text class="ledger-label">累计牛马费</text>
           <view class="ledger-value-row">
             <text class="ledger-value ledger-value--money {{careerEarnedSizeClass}}">{{careerEarnedText}}</text>
           </view>
@@ -130,9 +150,8 @@
           <text class="ledger-label">明天</text>
           <text class="ledger-next-value">{{tomorrowLabel}}</text>
         </view>
-        <view class="ledger-divider"></view>
-        <view class="ledger-cell">
-          <text class="ledger-label">{{paydayLabel}}</text>
+            <view class="ledger-cell ledger-cell--right">
+              <text class="ledger-label">{{paydayLabel}}</text>
           <text class="ledger-next-value">{{paydayText}}</text>
         </view>
       </view>
@@ -144,6 +163,9 @@
     </view>
 
     <view class="holiday-card" hover-class="holiday-card--press" bindtap="onToolTap" data-tool="holidays" aria-role="button" aria-label="查看假期清单">
+      <view class="holiday-icon-wrap">
+        <image class="holiday-icon" src="/assets/icons/sparkle.png" mode="aspectFit" aria-hidden="true" />
+      </view>
       <view class="holiday-copy">
         <text class="holiday-kicker">下一个假期</text>
         <text class="holiday-text">{{holidayText}}</text>
@@ -151,8 +173,14 @@
       <image class="holiday-chevron" src="/assets/icons/chevron-right.png" mode="aspectFit" />
     </view>
 
-    <view class="quote-row" hover-class="quote-row--press" bindtap="onQuoteTap" aria-role="button" aria-label="换一句打工人语录">
-      <text class="quote-text">{{quoteText}}</text>
+    <view class="quote-row" hover-class="quote-row--press" bindtap="onQuoteTap" aria-role="button" aria-label="换一句大肥鱼语录">
+      <view class="quote-mascot-wrap">
+        <image class="quote-mascot" src="/assets/whale/dsniang.png" mode="aspectFit" aria-hidden="true" />
+      </view>
+      <view class="quote-bubble">
+        <text class="quote-kicker">大肥鱼悄悄话 · 点一下换一句</text>
+        <text class="quote-text">{{quoteText}}</text>
+      </view>
     </view>
 
     <view class="page-notes">

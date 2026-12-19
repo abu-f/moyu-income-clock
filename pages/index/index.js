@@ -243,7 +243,7 @@ Page({
       title: '清空今日摸鱼？',
       content: '只清除今天的记录，不会影响其他日期。',
       confirmText: '清空',
-      confirmColor: '#0071e3',
+      confirmColor: '#2f62d8',
       success: function (result) {
         if (!result.confirm) return;
         var state = salary.computeState(that.settings, new Date());
@@ -338,7 +338,7 @@ Page({
 
   onShareAppMessage: function () {
     return {
-      title: '摸鱼收入时钟｜每一秒都算数',
+      title: '摸鱼收入时钟｜大肥鱼陪你算钱钱',
       path: '/pages/index/index'
     };
   }

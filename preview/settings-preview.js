@@ -186,6 +186,15 @@
       dirty = true;
     });
 
+    Array.prototype.forEach.call(document.querySelectorAll('.switch-row[data-switch]'), function (row) {
+      row.addEventListener('click', function (event) {
+        var input = document.getElementById(row.dataset.switch);
+        if (!input || event.target === input) return;
+        input.checked = !input.checked;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    });
+
     Array.prototype.forEach.call(weekdayRow.querySelectorAll('[data-day]'), function (button) {
       button.addEventListener('click', onWorkdayClick);
     });

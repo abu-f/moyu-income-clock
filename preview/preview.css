@@ -12,9 +12,9 @@ body {
 }
 
 body {
-  background: #e5e5ea;
-  color: #1d1d1f;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  background: #d9ecff;
+  color: #203170;
+  font-family: "Yuanti SC", "YouYuan", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -29,7 +29,7 @@ button {
 }
 
 button:focus-visible {
-  outline: 2px solid #0071e3;
+  outline: 2px solid #2f62d8;
   outline-offset: 2px;
 }
 
@@ -50,7 +50,7 @@ p {
   min-height: 100vh;
   margin: 0 auto;
   overflow: hidden;
-  background: #f5f5f7;
+  background: #eef7ff;
 }
 
 .wx-top {
@@ -63,7 +63,7 @@ p {
   justify-content: space-between;
   height: 24px;
   padding: 0 15px;
-  color: #1d1d1f;
+  color: #203170;
   font-size: 12px;
   font-weight: 600;
   line-height: 1;
@@ -98,7 +98,7 @@ p {
   display: block;
   width: 2.5px;
   border-radius: 1px;
-  background: #1d1d1f;
+  background: #203170;
 }
 
 .status-signal i:nth-child(1) { height: 4px; }
@@ -110,7 +110,7 @@ p {
   display: block;
   width: 15px;
   height: 11px;
-  color: #1d1d1f;
+  color: #203170;
 }
 
 .status-battery {
@@ -119,7 +119,7 @@ p {
   width: 23px;
   height: 11px;
   padding: 1px;
-  border: 1px solid #1d1d1f;
+  border: 1px solid #203170;
   border-radius: 3px;
 }
 
@@ -128,7 +128,7 @@ p {
   width: 86%;
   height: 100%;
   border-radius: 1.5px;
-  background: #1d1d1f;
+  background: #203170;
 }
 
 .status-battery::after {
@@ -138,7 +138,7 @@ p {
   width: 2px;
   height: 4px;
   border-radius: 0 1px 1px 0;
-  background: #1d1d1f;
+  background: #203170;
   content: "";
 }
 
@@ -151,7 +151,7 @@ p {
 }
 
 .nav-title {
-  color: #1d1d1f;
+  color: #203170;
   font-size: 17px;
   font-weight: 600;
   letter-spacing: 0.2px;
@@ -167,7 +167,7 @@ p {
   justify-content: center;
   width: 28px;
   height: 28px;
-  color: #1d1d1f;
+  color: #203170;
   text-decoration: none;
   transform: translateY(-50%);
 }
@@ -186,10 +186,10 @@ p {
   justify-content: space-evenly;
   width: 88px;
   height: 32px;
-  border: 1px solid rgba(0, 0, 0, 0.12);
+  border: 1px solid rgba(32, 49, 112, 0.16);
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.5);
-  color: #1d1d1f;
+  background: rgba(255, 255, 255, 0.62);
+  color: #203170;
 }
 
 .capsule-dots {
@@ -203,7 +203,7 @@ p {
 .capsule-divider {
   width: 1px;
   height: 18px;
-  background: rgba(0, 0, 0, 0.12);
+  background: rgba(32, 49, 112, 0.16);
 }
 
 .capsule-circle {
@@ -231,6 +231,7 @@ body.preview--index .page,
 body.preview--settings .page {
   flex: 1;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   background: transparent;
   scrollbar-width: none;
@@ -241,16 +242,11 @@ body.preview--settings .page::-webkit-scrollbar {
   display: none;
 }
 
-body.preview--index .page {
-  padding: 12px 20px 0;
-}
-
 body.preview--settings .page {
   padding: 0;
 }
 
 body.preview--index .quote-row {
-  display: block;
   width: 100%;
   text-align: left;
 }
@@ -278,60 +274,53 @@ body.preview--index .tool-btn {
 
 @media (hover: hover) {
   .tool-btn:hover {
-    background-color: #dcdce1;
-  }
-
-  .slogan-pill:hover {
-    background-color: #d9e9ff;
+    background-color: #eaf5ff;
   }
 
   .quote-row:hover {
-    opacity: 0.65;
+    opacity: 0.7;
   }
 
-  .help-btn:hover,
   .sheet-close:hover {
-    background-color: #e8e8ed;
+    background-color: #dcefff;
   }
 
   .holiday-card:hover {
-    background-color: #f9f9fb;
+    background-color: #f8fcff;
   }
 
   .slack-card:hover {
-    background-color: #fbfbfd;
+    background-color: #f8fcff;
   }
 
   .hero-card:hover,
   .ledger-card:hover {
-    background-color: #fbfbfd;
+    background-color: #f8fcff;
   }
 
   .sample-banner:hover {
-    background-color: #d9e9ff;
+    background-color: #ffe8d4;
   }
 
   .weekday-chip:hover {
-    border-color: #b3d5ff;
+    border-color: #9ecbff;
   }
 
   .slack-quick-chip:hover {
-    background-color: #e8e8ed;
+    background-color: #d7ecff;
   }
 
   .slack-save:hover {
-    background-color: #0066cc;
+    background-color: #2551bd;
   }
 }
 
 .slack-input::placeholder {
-  color: #c7c7cc;
+  color: #5e6f95;
 }
 
-.tool-btn:active,
-.slogan-pill:active,
-.help-btn:active {
-  background-color: #e0e0e5;
+.tool-btn:active {
+  background-color: #dcefff;
 }
 
 @media (min-width: 600px) {

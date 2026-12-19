@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f5f5f7">
+  <meta name="theme-color" content="#eef7ff">
   <title>摸鱼收入时钟 · 浏览器预览</title>
   <link rel="stylesheet" href="index.generated.css">
   <link rel="stylesheet" href="preview.css">
@@ -39,7 +39,17 @@
     </header>
 
     <main class="page">
+      <div class="page-bubble page-bubble--one"></div>
+      <div class="page-bubble page-bubble--two"></div>
+      <div class="page-bubble page-bubble--three"></div>
       <div class="content">
+        <div class="brand-row">
+          <div class="brand-pill">
+            <span class="brand-pill-dot"></span>
+            <span class="brand-pill-text">大肥鱼 · 摸鱼营业中</span>
+          </div>
+        </div>
+
         <div class="topbar">
           <div class="date-block">
             <span class="date-main" id="dateMonthDayText"></span>
@@ -49,8 +59,9 @@
             <button type="button" class="tool-btn" id="privacyBtn" data-tool="privacy" aria-label="隐藏所有金额">
               <img class="tool-icon" id="privacyIcon" src="../assets/icons/eye.png" alt="">
             </button>
-            <button type="button" class="tool-btn" data-tool="settings" aria-label="收入设置">
+            <button type="button" class="tool-btn tool-btn--settings" data-tool="settings" aria-label="收入设置">
               <img class="tool-icon" src="../assets/icons/sliders.png" alt="">
+              <span class="tool-label">设置</span>
             </button>
           </div>
         </div>
@@ -62,10 +73,18 @@
         </div>
 
         <section class="hero-card" data-tool="detail" role="button" tabindex="0" aria-label="查看今日收入明细">
-          <div class="badge-row">
+          <div class="hero-head">
             <div class="badge badge--status">
               <span class="status-dot" id="statusDot"></span>
               <span id="statusText"></span>
+            </div>
+            <div class="hero-mascot-wrap" aria-hidden="true">
+              <span class="hero-bubble hero-bubble--one"></span>
+              <span class="hero-bubble hero-bubble--two"></span>
+              <span class="hero-bubble hero-bubble--three"></span>
+              <span class="hero-mascot-circle">
+                <img class="hero-mascot" src="../assets/whale/dsniang.png" alt="">
+              </span>
             </div>
           </div>
 
@@ -115,6 +134,9 @@
         </section>
 
         <button type="button" class="slack-card" id="slackCard" aria-label="记录今日摸鱼时间">
+          <span class="slack-icon-wrap">
+            <img class="slack-icon" src="../assets/icons/fish.png" alt="">
+          </span>
           <span class="slack-main">
             <span class="slack-title">今日摸鱼</span>
             <span class="slack-note" id="slackNote"></span>
@@ -135,8 +157,7 @@
               </div>
               <span class="ledger-note">按周统计 · 余 <span id="remainingWorkDays"></span> 天</span>
             </div>
-            <div class="ledger-divider"></div>
-            <div class="ledger-cell">
+            <div class="ledger-cell ledger-cell--right">
               <span class="ledger-label">本月已赚</span>
               <div class="ledger-value-row">
                 <span class="ledger-value ledger-value--money" id="monthEarnedText"></span>
@@ -154,8 +175,7 @@
               </div>
               <span class="ledger-note"><span id="rankText"></span> · <span id="careerStartShortText"></span> 入职</span>
             </div>
-            <div class="ledger-divider"></div>
-            <div class="ledger-cell">
+            <div class="ledger-cell ledger-cell--right">
               <span class="ledger-label">累计牛马费</span>
               <div class="ledger-value-row">
                 <span class="ledger-value ledger-value--money" id="careerEarnedText"></span>
@@ -169,8 +189,7 @@
               <span class="ledger-label">明天</span>
               <span class="ledger-next-value" id="tomorrowLabel"></span>
             </div>
-            <div class="ledger-divider"></div>
-            <div class="ledger-cell">
+            <div class="ledger-cell ledger-cell--right">
               <span class="ledger-label" id="paydayLabel"></span>
               <span class="ledger-next-value" id="paydayText"></span>
             </div>
@@ -183,6 +202,9 @@
         </section>
 
         <button type="button" class="holiday-card" data-tool="holidays" aria-label="查看假期清单">
+          <span class="holiday-icon-wrap">
+            <img class="holiday-icon" src="../assets/icons/sparkle.png" alt="">
+          </span>
           <span class="holiday-copy">
             <span class="holiday-kicker">下一个假期</span>
             <span class="holiday-text" id="holidayText"></span>
@@ -190,8 +212,14 @@
           <img class="holiday-chevron" src="../assets/icons/chevron-right.png" alt="">
         </button>
 
-        <button type="button" class="quote-row" id="quoteBtn" aria-label="换一句打工人语录">
-          <span class="quote-text" id="quoteText"></span>
+        <button type="button" class="quote-row" id="quoteBtn" aria-label="换一句大肥鱼语录">
+          <span class="quote-mascot-wrap">
+            <img class="quote-mascot" src="../assets/whale/dsniang.png" alt="">
+          </span>
+          <span class="quote-bubble">
+            <span class="quote-kicker">大肥鱼悄悄话 · 点一下换一句</span>
+            <span class="quote-text" id="quoteText"></span>
+          </span>
         </button>
 
         <div class="page-notes">

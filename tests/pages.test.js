@@ -293,3 +293,22 @@ test('设置 Page：修改时间与发薪日、午休开关和恢复默认', () 
   assert.equal(page.data.form.startTime, salary.DEFAULT_SETTINGS.startTime);
   assert.equal(page.data.form.hideTotals, salary.DEFAULT_SETTINGS.hideTotals);
 });
+
+test('设置 Page：点击开关整行也能切换，并保留原 switch 的 change 事件', () => {
+  const wxStub = createWxStub();
+  global.wx = wxStub.api;
+  const page = loadPage('../pages/settings/settings.js');
+  page.onLoad();
+
+  const hideBefore = page.data.form.hideTotals;
+  page.onHideTotalsRowTap();
+  assert.equal(page.data.form.hideTotals, !hideBefore);
+  assert.equal(page._dirty, true);
+
+  const lunchBefore = page.data.form.lunchEnabled;
+  page.onLunchRowTap();
+  assert.equal(page.data.form.lunchEnabled, !lunchBefore);
+  assert.equal(typeof page.noop, 'function');
+
+  page.onUnload();
+});

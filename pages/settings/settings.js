@@ -110,6 +110,11 @@ Page({
     this.markDirty();
   },
 
+  onHideTotalsRowTap: function () {
+    this.setData({ 'form.hideTotals': !this.data.form.hideTotals });
+    this.markDirty();
+  },
+
   onStartChange: function (event) {
     this.setData({ 'form.startTime': event.detail.value });
     this.clearErrors(['startTime', 'endTime', 'lunchStart', 'lunchEnd']);
@@ -127,6 +132,14 @@ Page({
     this.clearErrors(['lunchStart', 'lunchEnd']);
     this.markDirty();
   },
+
+  onLunchRowTap: function () {
+    this.setData({ 'form.lunchEnabled': !this.data.form.lunchEnabled });
+    this.clearErrors(['lunchStart', 'lunchEnd']);
+    this.markDirty();
+  },
+
+  noop: function () {},
 
   onLunchStartChange: function (event) {
     this.setData({ 'form.lunchStart': event.detail.value });
@@ -235,7 +248,7 @@ Page({
       title: '恢复默认设置？',
       content: '将把表单恢复为初始示例配置，点击「保存设置」后生效。',
       confirmText: '恢复',
-      confirmColor: '#0071e3',
+      confirmColor: '#2f62d8',
       success: function (result) {
         if (!result.confirm) return;
         var form = settingsToForm(salary.copyDefaults());

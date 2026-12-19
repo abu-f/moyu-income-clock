@@ -34,6 +34,18 @@ const icons = {
   ],
   'chevron-right': [
     '<path d="M9 5l7 7-7 7"/>'
+  ],
+  fish: [
+    '<path d="M3 12c3.2-4.4 8.4-4.8 12.4-1.4l4.8-3.4v9.6l-4.8-3.4C11.4 16.8 6.2 16.4 3 12Z"/>',
+    '<circle cx="8" cy="11.4" r="0.9" fill="#203170" stroke="none"/>'
+  ],
+  clock: [
+    '<circle cx="12" cy="12" r="8.6"/>',
+    '<path d="M12 7.2v5.2l3.4 2"/>'
+  ],
+  sparkle: [
+    '<path d="M12 3.5l2.3 6.2 6.2 2.3-6.2 2.3L12 20.5l-2.3-6.2L3.5 12l6.2-2.3Z"/>',
+    '<path d="M19 3.6v3M17.5 5.1h3"/>'
   ]
 };
 
@@ -109,7 +121,7 @@ function iconHtml(parts) {
     'body{display:flex;align-items:center;justify-content:center;}',
     'svg{display:block;width:96px;height:96px;}',
     '</style></head><body>',
-    '<svg viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="#203170" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">',
     parts.join(''),
     '</svg></body></html>'
   ].join('');
